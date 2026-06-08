@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Analítico</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="bg-slate-900 text-white min-h-screen p-6 pb-16 font-sans">
+
+    <div class="max-w-6xl mx-auto">
+        <div class="flex justify-between items-center mb-8 border-b border-slate-700 pb-4">
+            <h2 class="text-3xl font-bold text-indigo-400">📊 Panel de Rendimiento</h2>
+            <a href="{% url 'calendario' %}" class="bg-slate-800 px-5 py-2 rounded-lg hover:bg-slate-700 transition shadow font-semibold">
+                &larr; Volver al Calendario
+            </a>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            
+            <div class="bg-slate-800 rounded-2xl shadow-xl p-6">
+                <h3 class="text-slate-300 font-semibold mb-4 text-center border-b border-slate-700 pb-2">Sesiones Totales</h3>
+                <div class="relative w-full block" style="height: 250px;">
+                    <canvas id="graficoTipos"></canvas>
+                </div>
+            </div>
+
+            <div class="bg-slate-800 rounded-2xl shadow-xl p-6 lg:col-span-2">
+                <h3 class="text-emerald-400 font-semibold mb-4 text-center border-b border-slate-700 pb-2">Evolución de Carga (Volumen Total kg)</h3>
+                <div class="relative w-full block" style="height: 300px;">
+                    <canvas id="graficoVolumen"></canvas>
+                </div>
+            </div>
+
+            <div class="bg-slate-800 rounded-2xl shadow-xl p-6 lg:col-span-2">
+                <h3 class="text-blue-400 font-semibold mb-4 text-center border-b border-slate-700 pb-2">Tiempo en Actividades Aeróbicas</h3>
+                <div class="relative w-full block" style="height: 300px;">
+                    <canvas id="graficoCardio"></canvas>
+                </div>
+            </div>
+
+            <div class="bg-slate-800 rounded-2xl shadow-xl p-6">
+                <h3 class="text-slate-300 font-semibold mb-4 text-center border-b border-slate-700 pb-2">Distribución Muscular</h3>
+                <div class="relative w-full block" style="height: 300px;">
+                    <canvas id="graficoRadar"></canvas>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // Configuración global para Chart.js en modo oscuro
+        Chart.defaults.color = '#94a3b8';
+        Chart.defaults.scale.grid.color = '#334155';
+
+        // 1. Gráfico de Anillo (Distribución)
+        new Chart(document.getElementById('graficoTipos'), {
+            type: 'doughnut',
+            data: {
+                labels: ['Gimnasio', 'Deporte'],
+                datasets: [{
+                    data: [{{ total_gym }}, {{ total_dep }}],
+                    backgroundColor: ['#10b981', '#3b82f6'],
+                    borderWidth: 0
+                }]
+            },
+            options: { responsive: true, maintainAspectRatio: false }
+        });
+
+        // 2. Gráfico de Líneas (Volumen de Fuerza)
+        const labelsVolumen = {{ grafica_volumen.labels|safe }};
+        const dataVolumen = {{ grafica_volumen.data|safe }};
+        new Chart(document.getElementById('graficoVolumen'), {
+            type: 'line',
+            data: {
+                labels: labelsVolumen,
+                datasets: [{
+                    label: 'Volumen Total (kg levantados)',
+                    data: dataVolumen,
+                    borderColor: '#10b981',
+                    backgroundColor: 'rgba(16, 185, 129, 0.2)',
+                    fill: true,
+                    tension: 0.4 
+                }]
+            },
+            options: { responsive: true, maintainAspectRatio: false }
+        });
+
+        // 3. Gráfico de Barras (Cardio)
+        const labelsCardio = {{ grafica_cardio.labels|safe }};
+        const dataCardio = {{ grafica_cardio.data|safe }};
+        new Chart(document.getElementById('graficoCardio'), {
+            type: 'bar',
+            data: {
+                labels: labelsCardio,
+                datasets: [{
+                    label: 'Minutos Totales',
+                    data: dataCardio,
+                    backgroundColor: '#3b82f6',
+                    borderRadius: 4
+                }]
+            },
+            options: { responsive: true, maintainAspectRatio: false }
+        });
+
+        // 4. Gráfico de Radar (Datos Reales)
+        new Chart(document.getElementById('graficoRadar'), {
+            type: 'radar',
+            data: {
+                labels: ['Pecho', 'Espalda', 'Pierna', 'Hombro', 'Brazo', 'Core'],
+                datasets: [{
+                    label: 'Ejercicios Realizados',
+                    data: {{ datos_radar|safe }},
+                    backgroundColor: 'rgba(99, 102, 241, 0.4)',
+                    borderColor: '#6366f1',
+                    pointBackgroundColor: '#6366f1'
+                }]
+            },
+            options: { 
+                responsive: true, 
+                maintainAspectRatio: false,
+                scales: { 
+                    r: { 
+                        angleLines: { color: '#334155' }, 
+                        grid: { color: '#334155' },
+                        pointLabels: { color: '#cbd5e1', font: { size: 12 } }
+                    } 
+                }
+            }
+        });
+    </script>
+</body>
+</html>

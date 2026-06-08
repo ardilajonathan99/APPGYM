@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi Gym Tracker - Calendario</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-900 text-white min-h-screen p-4 font-sans">
+
+    <div class="max-w-md mx-auto bg-slate-800 rounded-2xl shadow-xl overflow-hidden mt-6">
+        <div class="flex items-center justify-between p-4 bg-indigo-600">
+            <a href="?year={{ nav.ant_año }}&month={{ nav.ant_mes }}" class="p-2 hover:bg-indigo-700 rounded-lg transition text-white">◀</a>
+            <h2 class="text-xl font-bold uppercase tracking-wider">{{ nombre_mes }} {{ año }}</h2>
+            <a href="{% url 'dashboard' %}" class="text-xs bg-indigo-500 px-3 py-1 rounded-full hover:bg-indigo-400 mt-2 inline-block"> Ver Dashboard</a>
+            <a href="?year={{ nav.sig_año }}&month={{ nav.sig_mes }}" class="p-2 hover:bg-indigo-700 rounded-lg transition text-white">▶</a>
+        </div>
+
+        <div class="grid grid-cols-7 text-center font-bold bg-slate-700 py-2 text-xs uppercase tracking-wider text-slate-400">
+            <div>Dom</div><div>Lun</div><div>Mar</div><div>Mié</div><div>Jue</div><div>Vie</div><div>Sáb</div>
+        </div>
+
+        <div class="grid grid-cols-7 gap-1 p-2 bg-slate-800">
+            {% for dia in dias %}
+                {% if dia == 0 %}
+                    <div class="bg-slate-800/50 p-4 rounded-lg"></div>
+                {% else %}
+                    
+                    {% if dia in entrenamientos_dias %}
+                        <div onclick="redirigirAlDia('{{ año }}-{{ mes|stringformat:'02d' }}-{{ dia|stringformat:'02d' }}')" 
+                             class="bg-emerald-600 hover:bg-emerald-500 cursor-pointer p-3 rounded-lg text-center font-semibold border border-emerald-400 transition flex flex-col justify-between h-14 shadow-sm">
+                            <span class="text-xs text-white">{{ dia }}</span>
+                            <span class="text-[9px] block uppercase font-bold text-emerald-100">✔ Done</span>
+                        </div>
+                    {% else %}
+                        <div onclick="redirigirAlDia('{{ año }}-{{ mes|stringformat:'02d' }}-{{ dia|stringformat:'02d' }}')" 
+                             class="bg-slate-700 hover:bg-slate-600 cursor-pointer p-3 rounded-lg text-center font-medium transition h-14 flex items-start shadow-sm">
+                            <span class="text-xs text-slate-300">{{ dia }}</span>
+                        </div>
+                    {% endif %}
+
+                {% endif %}
+            {% endfor %}
+        </div>
+    </div>
+
+    <script>
+        function redirigirAlDia(fecha) {
+            // Te enviará a la URL del día para ver/registrar, ej: /dia/2026-06-08/
+            window.location.href = `/dia/${fecha}/`;
+        }
+    </script>
+</body>
+</html>

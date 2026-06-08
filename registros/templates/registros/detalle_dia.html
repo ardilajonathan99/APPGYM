@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detalle del Día</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-900 text-white min-h-screen p-4 font-sans">
+
+    <div class="max-w-md mx-auto bg-slate-800 rounded-2xl shadow-xl overflow-hidden mt-6 p-6">
+        
+        <a href="{% url 'calendario' %}" class="text-indigo-400 hover:text-indigo-300 text-sm font-semibold mb-4 inline-block">
+            &larr; Volver al calendario
+        </a>
+
+        <h2 class="text-2xl font-bold mb-6 border-b border-slate-600 pb-2">
+            Entrenamiento del <span class="text-indigo-400">{{ fecha|date:"d M, Y" }}</span>
+        </h2>
+
+        {% if entrenamientos %}
+            <div class="space-y-4">
+                {% for sesion in entrenamientos %}
+                    <div class="bg-slate-700 p-4 rounded-lg border-l-4 {% if sesion.tipo == 'GYM' %}border-emerald-500{% else %}border-blue-500{% endif %}">
+                        <h3 class="text-lg font-bold">
+                            {% if sesion.tipo == 'GYM' %}🏋️ Gimnasio{% else %}⚽ Deporte{% endif %}
+                        </h3>
+                        
+                        {% if sesion.notas %}
+                            <p class="text-sm text-slate-300 mt-1 mb-3">{{ sesion.notas }}</p>
+                        {% endif %}
+
+                        {% if sesion.tipo == 'GYM' %}
+                            <div class="space-y-2 mt-3">
+                                {% for ejercicio in sesion.ejercicios.all %}
+                                    <div class="bg-slate-800 p-3 rounded text-sm border border-slate-600">
+                                        <div class="font-bold text-emerald-400 flex justify-between">
+                                            <span>{{ ejercicio.nombre_ejercicio }}</span>
+                                            <span class="text-slate-400 text-xs font-normal">{{ ejercicio.series }} series</span>
+                                        </div>
+                                        <div class="mt-1 text-slate-300 grid grid-cols-2 gap-2 text-xs">
+                                            <div><span class="text-slate-500">Reps:</span> {{ ejercicio.repeticiones }}</div>
+                                            <div><span class="text-slate-500">Peso:</span> {{ ejercicio.peso_kg }} kg</div>
+                                        </div>
+                                    </div>
+                                {% empty %}
+                                    <p class="text-xs text-slate-500">Sin ejercicios registrados.</p>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                        {% if sesion.tipo == 'DEP' %}
+                            <div class="space-y-2 mt-3">
+                                {% for deporte in sesion.deportes.all %}
+                                    <div class="bg-slate-800 p-3 rounded text-sm border border-slate-600">
+                                        <div class="font-bold text-blue-400">
+                                            <span>{{ deporte.nombre_deporte }}</span>
+                                        </div>
+                                        <div class="mt-1 text-slate-300 flex space-x-4 text-xs">
+                                            <div><span class="text-slate-500">⏱ Tiempo:</span> {{ deporte.duracion_minutos }} min</div>
+                                            {% if deporte.distancia_km %}
+                                                <div><span class="text-slate-500">📍 Distancia:</span> {{ deporte.distancia_km }} km</div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="bg-slate-700 p-6 rounded-lg text-center text-slate-400">
+                <p>No tienes actividad registrada para este día.</p>
+            </div>
+        {% endif %} <div class="mt-8 grid grid-cols-2 gap-4">
+            <a href="{% url 'registrar_gym' fecha_str %}" class="bg-emerald-600 hover:bg-emerald-500 py-3 rounded-lg font-bold shadow-lg transition text-center">
+                + Añadir Gym
+            </a>
+            <a href="{% url 'registrar_deporte' fecha_str %}" class="bg-blue-600 hover:bg-blue-500 py-3 rounded-lg font-bold shadow-lg transition text-center">
+                + Añadir Deporte
+            </a>
+        </div>
+
+    </div>
+
+</body>
+</html>

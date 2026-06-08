@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nuevo Registro Gym</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-900 text-white min-h-screen p-4 font-sans">
+
+    <div class="max-w-md mx-auto bg-slate-800 rounded-2xl shadow-xl overflow-hidden mt-6 p-6">
+        <h2 class="text-2xl font-bold mb-2 text-emerald-400">🏋️ Nuevo Ejercicio</h2>
+        <p class="text-slate-400 mb-6 italic">Registrando para el {{ fecha|date:"d M, Y" }}</p>
+
+        {% if ejercicio_form.errors or sesion_form.errors %}
+            <div class="bg-red-500/20 border border-red-500 text-red-300 p-3 rounded-lg mb-6 text-sm">
+                Por favor, revisa los campos en rojo. Todos los campos son obligatorios excepto Notas y RPE.
+            </div>
+        {% endif %}
+
+        <form method="POST" class="space-y-4">
+            {% csrf_token %}
+            
+            <div>
+                <label class="block text-sm font-medium text-slate-300 mb-1">Nombre del Ejercicio</label>
+                {{ ejercicio_form.nombre_ejercicio }}
+                <div class="text-red-400 text-xs">{{ ejercicio_form.nombre_ejercicio.errors }}</div>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-slate-300 mb-1">Grupo Muscular</label>
+                {{ ejercicio_form.grupo_muscular }}
+                <div class="text-red-400 text-xs">{{ ejercicio_form.grupo_muscular.errors }}</div>
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-slate-300 mb-1">Total de Series</label>
+                {{ ejercicio_form.series }}
+                <div class="text-red-400 text-xs">{{ ejercicio_form.series.errors }}</div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-slate-300 mb-1">Reps por serie</label>
+                    {{ ejercicio_form.repeticiones }}
+                    <div class="text-red-400 text-xs">{{ ejercicio_form.repeticiones.errors }}</div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-300 mb-1">Peso por serie (kg)</label>
+                    {{ ejercicio_form.peso_kg }}
+                    <div class="text-red-400 text-xs">{{ ejercicio_form.peso_kg.errors }}</div>
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-slate-300 mb-1">RPE (1-10) <span class="text-slate-500">(Opcional)</span></label>
+                {{ ejercicio_form.rpe }}
+                <div class="text-red-400 text-xs">{{ ejercicio_form.rpe.errors }}</div>
+            </div>
+
+            <div class="border-t border-slate-700 pt-4 mt-2">
+                <label class="block text-sm font-medium text-slate-300 mb-1">Notas de la sesión <span class="text-slate-500">(Opcional)</span></label>
+                {{ sesion_form.notas }}
+                <div class="text-red-400 text-xs">{{ sesion_form.notas.errors }}</div>
+            </div>
+
+            <div class="pt-4 space-y-3">
+                <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-500 py-3 rounded-xl font-bold shadow-lg transition">
+                    Guardar Entrenamiento
+                </button>
+                <a href="{% url 'detalle_dia' fecha|date:'Y-m-d' %}" class="block text-center text-slate-400 hover:text-white text-sm">
+                    Cancelar
+                </a>
+            </div>
+        </form>
+    </div>
+
+</body>
+</html>
